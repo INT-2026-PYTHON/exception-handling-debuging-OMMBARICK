@@ -137,3 +137,50 @@ Explanation:
 =================================================
 
 """
+def process_records(records):
+    clean_records = []
+    error_log = []
+
+    for index, record in enumerate(records):
+
+        try:
+            name = record["name"]
+            age = record["age"]
+            score = record["score"]
+            age = int(age)
+            score = float(score)
+
+        except (KeyError, TypeError) as e:
+            error_log.append(
+                (index, type(e).__name__, str(e))
+            )
+
+        except ValueError as e:
+            error_log.append(
+                (index, type(e).__name__, str(e))
+            )
+
+        else:
+            clean_records.append({
+                "name": name,
+                "age": age,
+                "score": score
+            })
+
+    return (clean_records, error_log)
+
+
+def process_strict(records):
+    try:
+        clean_records, error_log = process_records(records)
+        if error_log:
+            raise RuntimeError(
+                f"{len(error_log)} record(s) failed to process"
+            )
+
+        return clean_records
+
+    except RuntimeError:
+        raise
+
+
